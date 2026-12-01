@@ -1,4 +1,6 @@
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
 from launch.actions import RegisterEventHandler
 from launch.event_handlers import OnProcessStart
 from launch_ros.actions import Node
@@ -16,7 +18,7 @@ def generate_launch_description():
     apriltag_config = PathJoinSubstitution([
         FindPackageShare('mbot_vision'),
         'config',
-        'tags_custom48h12.yaml'
+        LaunchConfiguration('tag_config')
     ])
 
     # 1. Define the camera node (the root of the pipeline)
@@ -54,6 +56,9 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        # Tag sizes file in mbot_vision/config: tags_custom48h12.yaml (Events 1-2)
+        # or tags_event3.yaml (warehouse crates, 90 mm / 18 mm nested tags)
+        DeclareLaunchArgument('tag_config', default_value='tags_custom48h12.yaml'),
         camera_node,
 
         # This outer handler waits for the camera_node to start
