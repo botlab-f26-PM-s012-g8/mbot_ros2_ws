@@ -56,8 +56,8 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
-        # Tag sizes file in mbot_vision/config: tags_custom48h12.yaml (Events 1-2)
-        # or tags_event3.yaml (warehouse crates, 90 mm / 18 mm nested tags)
+        # Tag sizes file in mbot_vision/config. The default holds the competition tags
+        # (90 mm / 18 mm nested, Events 2 and 3); tags_event3.yaml is identical.
         DeclareLaunchArgument('tag_config', default_value='tags_custom48h12.yaml'),
         camera_node,
 
