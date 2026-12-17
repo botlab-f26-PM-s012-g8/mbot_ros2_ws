@@ -25,6 +25,14 @@ def generate_launch_description():
 
     composed = LaunchConfiguration('composed')
 
+    # image_transport publishes /image_rect in every installed format (compressed,
+    # compressedDepth, theora, zstd) and encodes each frame for any that has a subscriber.
+    # `ros2 bag record -a` subscribes to all of them: compressedDepth fails on every rgb8
+    # frame (error spam) and the others JPEG/video-encode every frame inside the vision
+    # process. Only raw is needed (apriltag reads raw; /camera/image_raw/compressed from
+    # the camera is there for remote viewing). Add 'image_transport/compressed' if needed.
+    rectify_params = {'image_rect.enable_pub_plugins': ['image_transport/raw']}
+
     # ---------------------------------------------------------------- composed (default)
     # Camera, rectification and AprilTag detection as components of ONE process, with
     # intra-process communication: the images go from node to node in memory instead of
@@ -52,6 +60,7 @@ def generate_launch_description():
                 package='image_proc',
                 plugin='image_proc::RectifyNode',
                 name='rectify_node',
+                parameters=[rectify_params],
                 remappings=[
                     ('image', '/camera/image_raw'),
                     ('camera_info', '/camera/camera_info')
@@ -89,6 +98,7 @@ def generate_launch_description():
         package='image_proc',
         executable='rectify_node',
         name='rectify_node',
+        parameters=[rectify_params],
         remappings=[
             ('image', '/camera/image_raw'),
             ('camera_info', '/camera/camera_info')
